@@ -1,0 +1,1564 @@
+{
+  "name": "TG selling bot",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {
+          "temperature": 0.8
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        4560,
+        1020
+      ],
+      "id": "95648d07-c89a-4fd6-8f3a-0dc2f7eee5ee",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "TSiPESFxRFK7xP9Y",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Is incoming personal message').item.json.message.content.text.text }}",
+        "options": {
+          "systemMessage": "={{ $json.rendered }}",
+          "returnIntermediateSteps": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.9,
+      "position": [
+        4560,
+        860
+      ],
+      "id": "08d38238-349c-4970-85f1-d7f0f7daf367",
+      "name": "AI Agent",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "triggerOn": "specificFolder",
+        "folderToWatch": {
+          "__rl": true,
+          "value": "1F0301Mlwvx9FY4IlzOtGQJvA4Iv4kMYG",
+          "mode": "list",
+          "cachedResultName": "Документы",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1F0301Mlwvx9FY4IlzOtGQJvA4Iv4kMYG"
+        },
+        "event": "fileCreated",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        140
+      ],
+      "id": "fab29ed5-56b5-469e-80b9-ba20d555aed2",
+      "name": "Google Drive Trigger",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "93KUDqp2QvuEUIIC",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        220,
+        140
+      ],
+      "id": "d9e76ff9-a430-4191-a7d8-9bfa6832ecb3",
+      "name": "Google Drive",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "93KUDqp2QvuEUIIC",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "tableName": {
+          "__rl": true,
+          "value": "documents",
+          "mode": "list",
+          "cachedResultName": "documents"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.1,
+      "position": [
+        456,
+        -60
+      ],
+      "id": "25ce970f-32f4-4e0f-b91c-fedba393bd06",
+      "name": "Supabase Vector Store",
+      "credentials": {
+        "supabaseApi": {
+          "id": "QjD4tBxn5gB9hioD",
+          "name": "Supabase account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "dataType": "binary",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1,
+      "position": [
+        560,
+        162.5
+      ],
+      "id": "203234e1-a952-47bc-b321-f0f175797ce4",
+      "name": "Default Data Loader"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        648,
+        360
+      ],
+      "id": "fd8e9c84-0a2b-46e1-a163-a71275635feb",
+      "name": "Recursive Character Text Splitter"
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolName": "productDescription",
+        "toolDescription": "Полный справочник по продукту",
+        "tableName": {
+          "__rl": true,
+          "value": "documents",
+          "mode": "list",
+          "cachedResultName": "documents"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.1,
+      "position": [
+        4940,
+        1060
+      ],
+      "id": "87d3827b-bfe2-4580-b8e4-8ac283391382",
+      "name": "Supabase Vector Store1",
+      "credentials": {
+        "supabaseApi": {
+          "id": "QjD4tBxn5gB9hioD",
+          "name": "Supabase account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        4940,
+        1180
+      ],
+      "id": "5e5b8d7a-6d70-4fb9-925e-333280ac85c2",
+      "name": "text-embedding-3-small1",
+      "credentials": {
+        "openAiApi": {
+          "id": "4XfajxXWN1Z2F61O",
+          "name": "OpenAi account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('sessionId').item.json.session_id }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.3,
+      "position": [
+        4660,
+        1200
+      ],
+      "id": "5de7a1d3-daf2-4150-bfe1-6818d7312e70",
+      "name": "Postgres Chat Memory",
+      "credentials": {
+        "postgres": {
+          "id": "8xEKdrcCx07yldbX",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Загрузка файлов из папки \"Документы\" в Базу Знаний",
+        "height": 600,
+        "width": 920
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -52,
+        -100
+      ],
+      "typeVersion": 1,
+      "id": "dbe15f0d-c663-4c87-928f-cd60cb6b6d18",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -1180,
+        780
+      ],
+      "id": "5c599188-aa40-4cbd-b07a-e978e491aec2",
+      "name": "When chat message received",
+      "webhookId": "512c2cbb-c14f-4add-af23-eb6a1910d604"
+    },
+    {
+      "parameters": {
+        "resource": "login"
+      },
+      "type": "@telepilotco/n8n-nodes-telepilot.telePilot",
+      "typeVersion": 1,
+      "position": [
+        -1040,
+        780
+      ],
+      "id": "307a0dde-8713-4cf9-88b7-5a5eb6228e27",
+      "name": "Telegram CoPilot",
+      "credentials": {
+        "telePilotApi": {
+          "id": "Bsu252vViMGKEFJq",
+          "name": "Personal Telegram CoPilot account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Авторизация в TG\n1. Открываем окно чата и пишем /start\n2. Вводим код\n3. Вводим пароль мультифакторной авторизации (при наличии)",
+        "height": 340,
+        "width": 440
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1240,
+        620
+      ],
+      "typeVersion": 1,
+      "id": "85ad3f0d-8087-4640-a760-33ee46fea211",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "events": [
+          "updateNewMessage"
+        ],
+        "options": {
+          "ignoreGroups": false
+        }
+      },
+      "type": "@telepilotco/n8n-nodes-telepilot.telePilotTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1220,
+        1300
+      ],
+      "id": "e5a17698-cb74-4d22-b46b-d9ee1569d5fc",
+      "name": "TelePilot Trigger",
+      "credentials": {
+        "telePilotApi": {
+          "id": "Bsu252vViMGKEFJq",
+          "name": "Personal Telegram CoPilot account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        720,
+        160
+      ],
+      "id": "2c2db78f-e70e-4325-a57a-7a405ce78158",
+      "name": "Embeddings OpenAI",
+      "credentials": {
+        "openAiApi": {
+          "id": "4XfajxXWN1Z2F61O",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "useCustomSchema": true,
+        "operation": "get",
+        "tableId": "sessions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "telegram_id",
+              "keyValue": "={{ $json.message.sender_id.user_id }}"
+            },
+            {
+              "keyName": "conversation_status",
+              "keyValue": "active"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        -800,
+        1300
+      ],
+      "id": "ebd5abc0-a72f-445b-ad30-c8fcf9cf4d92",
+      "name": "Get clientData by user_id",
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "QjD4tBxn5gB9hioD",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "77ab9d2f-1a12-4b79-b06d-1ede2ec4b296",
+              "leftValue": "={{ $json }}",
+              "rightValue": "",
+              "operator": {
+                "type": "object",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -600,
+        1300
+      ],
+      "id": "702f6185-928d-4266-ae94-2071d01bdac1",
+      "name": "If new conversation",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        -800,
+        1460
+      ],
+      "id": "57987160-88ac-4710-acc5-fee24b505232",
+      "name": "No Operation, do nothing"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "477a3690-5306-4342-a7bd-761b51db3cf8",
+              "leftValue": "={{ $json.message.sender_id._ }}",
+              "rightValue": "messageSenderUser",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "e3e5a91b-21af-4953-a1fb-5a740121fddf",
+              "leftValue": "={{ $json.message.sender_id.user_id }}",
+              "rightValue": "={{ $json.message.chat_id }}",
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "4828009f-23b5-4461-8a8f-6b2b191a804f",
+              "leftValue": "={{ $json.message.is_outgoing }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -1000,
+        1300
+      ],
+      "id": "908586bf-df3c-495b-89b3-dd2f502856bd",
+      "name": "Is incoming personal message",
+      "notesInFlow": false,
+      "notes": "Проверяем: \n- является ли это сообщение сообщением от пользователя\n- является прямым сообщением\n- это входящее сообщение"
+    },
+    {
+      "parameters": {
+        "resource": "user",
+        "operation": "getUser",
+        "user_id": "={{ $('TelePilot Trigger').item.json.message.sender_id.user_id }}"
+      },
+      "type": "@telepilotco/n8n-nodes-telepilot.telePilot",
+      "typeVersion": 1,
+      "position": [
+        -200,
+        1080
+      ],
+      "id": "0fb41ab6-45e0-42a0-89c0-bed7f47e1f0b",
+      "name": "Get User Info",
+      "credentials": {
+        "telePilotApi": {
+          "id": "Bsu252vViMGKEFJq",
+          "name": "Personal Telegram CoPilot account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "tableId": "sessions",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "telegram_id",
+              "fieldValue": "={{ $json.id }}"
+            },
+            {
+              "fieldId": "telegram_nickname",
+              "fieldValue": "={{ $json.usernames.editable_username }}"
+            },
+            {
+              "fieldId": "first_name",
+              "fieldValue": "={{ $json.translatedByLLM.firstName }}"
+            },
+            {
+              "fieldId": "last_name",
+              "fieldValue": "={{ $json.translatedByLLM.lastName }}"
+            },
+            {
+              "fieldId": "gender",
+              "fieldValue": "={{ $json.translatedByLLM.gender }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1460,
+        1060
+      ],
+      "id": "cb6ac6b6-0299-4fad-b613-bcc5796241af",
+      "name": "Create session and add data",
+      "credentials": {
+        "supabaseApi": {
+          "id": "QjD4tBxn5gB9hioD",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a913030b-fc14-48bf-aa4a-ff27cc099ab4",
+              "name": "consultantName",
+              "value": "Барбара",
+              "type": "string"
+            },
+            {
+              "id": "262ad68e-9c09-4793-b26b-0218fa6e02d3",
+              "name": "langfuseServer",
+              "value": "https://cloud.langfuse.com",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2900,
+        820
+      ],
+      "id": "38571861-5a17-4fae-a121-45f61f1d6011",
+      "name": "Configuration"
+    },
+    {
+      "parameters": {
+        "jsCode": "const prompt = $input.first().json.staticPrompt.toString()\nconst vars = {\n  consultantName: $input.first().json.consultantName.toString(),\n  currentFunnelStep: $input.first().json.clientData.current_funnel_step_number.value.toString(),\n  currentFunnelStepDescription: $input.first().json.funnelPrompt.toString(),\n  clientData: JSON.stringify($input.first().json.clientData)\n  }\n\nconst rendered = prompt.replace(/{{\\s*(\\w+)\\s*}}/g, (_, k) => vars[k] || \"\");\n\nreturn [{ json: { rendered } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4240,
+        860
+      ],
+      "id": "84b37606-10f2-4e61-9d7a-4423ff6e229d",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "url": "=https://cloud.langfuse.com/api/public/v2/prompts/General",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2900,
+        980
+      ],
+      "id": "ab6721c4-fe00-4238-a22f-157141e9c8e4",
+      "name": "Get General prompt",
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "jIsyjAXCYoyPqzIE",
+          "name": "LangFuse"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://cloud.langfuse.com/api/public/v2/prompts/funnelStep{{ $json.get_table_column_metadata.current_funnel_step_number.value }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2900,
+        1140
+      ],
+      "id": "7c70e90a-d6e9-41f3-ab31-16d79f240038",
+      "name": "Get funnelStepN prompt",
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "jIsyjAXCYoyPqzIE",
+          "name": "LangFuse"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "chat_id": "={{ $('Is incoming personal message').item.json.message.chat_id }}",
+        "messageText": "={{ $json.output }}",
+        "message_thread_id": 0
+      },
+      "type": "@telepilotco/n8n-nodes-telepilot.telePilot",
+      "typeVersion": 1,
+      "position": [
+        4920,
+        860
+      ],
+      "id": "29dee96c-1869-44f9-a7bc-f07247f60b87",
+      "name": "Telegram CoPilot1",
+      "credentials": {
+        "telePilotApi": {
+          "id": "Bsu252vViMGKEFJq",
+          "name": "Personal Telegram CoPilot account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "numberInputs": 4,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.1,
+      "position": [
+        4020,
+        840
+      ],
+      "id": "5d5151f2-c966-46ae-a072-0abd21bf8bb8",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={\nfirstName: {{ $json.firstName }},\nlastName: {{ $json.lastName }}\n}",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "Ты получаешь JSON, содержащий имя и фамилию потенциального клиента из его профиля в Telegram. Они могут быть написаны на русском, английском или (реже) другом языке. Формат:\n\n{\n  firstName: string,\n  lastName: string\n}\n\nТвоя задача:\n\n1. Определи язык каждого поля (имя и фамилия).\n2. Переведи их на русский язык. Если несколько возможных вариантов — выбери наиболее вероятный в русской культуре. Например, \"Ivan → Иван\", \"John → Джон\", \"Alexander → Александр\".\n3. Определи пол клиента по переведённому имени. Используй знание русских имён.\n4. Для каждого из полей (имя, фамилия и пол) укажи, насколько ты уверен в правильности своего ответа по шкале от 0 до 100, где 100 — абсолютно уверен, а 0 — совсем не уверен.\n5. Если поле пустое — верни `value: null` и `insurance: 0`.\n\nФинальный ответ строго в JSON-формате:\n\n{\n  firstName: {\n    value: string | null,\n    insurance: number\n  },\n  lastName: {\n    value: string | null,\n    insurance: number\n  },\n  gender: {\n    value: \"мужчина\" | \"женщина\" | null,\n    insurance: number\n  }\n}\n\nНикаких пояснений, комментариев и другого текста — только JSON."
+            }
+          ]
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.6,
+      "position": [
+        200,
+        960
+      ],
+      "id": "14e876eb-3fdf-43dd-9f18-1720e86405e2",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"firstName\": {\n    \"value\": \"Иван\",\n    \"insurance\": 100\n  },\n  \"lastName\": {\n    \"value\": \"Иванов\",\n    \"insurance\": 80\n  },\n  \"gender\": {\n    \"value\": \"мужчина\",\n    \"insurance\": 100\n  }\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        360,
+        1160
+      ],
+      "id": "4aa4af73-35f5-47cf-b475-38dd2a5fb393",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "options": {
+          "temperature": 0.3
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        200,
+        1160
+      ],
+      "id": "fc8efe41-9729-424f-a053-79459a2ae410",
+      "name": "OpenRouter Chat Model1",
+      "notesInFlow": false,
+      "credentials": {
+        "openRouterApi": {
+          "id": "TSiPESFxRFK7xP9Y",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6cbad49c-e2d6-4888-956f-a9a165156927",
+              "name": "firstName",
+              "value": "={{ $json.first_name }}",
+              "type": "string"
+            },
+            {
+              "id": "cd1a6c1b-0ff4-476a-b0c6-b97ab988ace8",
+              "name": "lastName",
+              "value": "={{ $json.last_name }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        20,
+        960
+      ],
+      "id": "c0c0933e-d63f-442b-8098-df28f2eaee06",
+      "name": "Generate JSON for name extraction"
+    },
+    {
+      "parameters": {
+        "tableId": "name_translations",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "firstname_original",
+              "fieldValue": "={{ $('Generate JSON for name extraction').item.json.firstName }}"
+            },
+            {
+              "fieldId": "firstname_russian",
+              "fieldValue": "={{ $json.output.firstName.value }}"
+            },
+            {
+              "fieldId": "firstname_probability",
+              "fieldValue": "={{ $json.output.firstName.insurance }}"
+            },
+            {
+              "fieldId": "lastname_original",
+              "fieldValue": "={{ $('Generate JSON for name extraction').item.json.lastName }}"
+            },
+            {
+              "fieldId": "lastname_russian",
+              "fieldValue": "={{ $json.output.lastName.value }}"
+            },
+            {
+              "fieldId": "lastname_probability",
+              "fieldValue": "={{ $json.output.lastName.insurance }}"
+            },
+            {
+              "fieldId": "gender",
+              "fieldValue": "={{ $json.output.gender.value }}"
+            },
+            {
+              "fieldId": "gender_probability",
+              "fieldValue": "={{ $json.output.gender.insurance }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        560,
+        740
+      ],
+      "id": "be14cebb-2b26-4fba-a309-0157b50a0a74",
+      "name": "Add data to name_translations table",
+      "credentials": {
+        "supabaseApi": {
+          "id": "QjD4tBxn5gB9hioD",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.1,
+      "position": [
+        1160,
+        1060
+      ],
+      "id": "22936211-0ab5-4326-8916-ac33dcb0d6d0",
+      "name": "Merge1"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.1,
+      "position": [
+        1800,
+        1320
+      ],
+      "id": "50496c53-270a-4aa9-b550-9087b1260cd6",
+      "name": "Merge2"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0f19b570-f20a-49f6-8eb2-519d167a7a2c",
+              "name": "translatedByLLM",
+              "value": "={\"firstName\": {{ $json.output.firstName.value }}, \"lastName\": {{ $json.output.lastName.value }}, \"gender\": {{ $json.output.gender.value }}}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        840,
+        800
+      ],
+      "id": "5c72500e-e90a-469c-8618-9034d1e594eb",
+      "name": "Wrap by translatedByLLM"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "8d1fc467-6fb6-4684-9464-b5a22a131b3a",
+              "leftValue": "={{ ($json.output.firstName.insurance + $json.output.lastName.insurance + $json.output.gender.insurance) / 3 }}",
+              "rightValue": 80,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        560,
+        960
+      ],
+      "id": "a3815a7b-b897-490d-a7c9-da8ced39417d",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "bceefabe-ef36-4c67-bf13-ae7348b7a6d5",
+              "name": "translatedByLLM",
+              "value": "={\"firstName\": \"\", \"lastName\": \"\", \"gender\": \"\"}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        840,
+        960
+      ],
+      "id": "57314e5e-c64d-49d6-bd52-95348a72522b",
+      "name": "Wrap by translatedByLLM1"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT get_table_column_metadata(\n  p_table_name => 'sessions',\n  p_sample_id => '{{ $json.session_id }}',\n  p_show_all_columns => false\n);",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        2900,
+        1300
+      ],
+      "id": "c2adfdf7-e2a0-4809-bf7e-59a615cc8c5c",
+      "name": "getClientData",
+      "credentials": {
+        "postgres": {
+          "id": "8xEKdrcCx07yldbX",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0e6c7f66-4f6f-424c-ac6e-2586715483fa",
+              "name": "staticPrompt",
+              "value": "={{ $json.prompt }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3120,
+        980
+      ],
+      "id": "ab959da3-f087-48c1-a9b0-3a66b9e5c088",
+      "name": "staticPrompt"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "12968337-9c55-42b6-8cff-c87bffcbf1fe",
+              "name": "funnelPrompt",
+              "value": "={{ $json.prompt }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3120,
+        1140
+      ],
+      "id": "2c20db60-c3a6-497e-9360-f97393d72ff9",
+      "name": "funnelPrompt"
+    },
+    {
+      "parameters": {
+        "keys": {
+          "key": [
+            {
+              "currentKey": "get_table_column_metadata",
+              "newKey": "clientData"
+            }
+          ]
+        },
+        "additionalOptions": {}
+      },
+      "type": "n8n-nodes-base.renameKeys",
+      "typeVersion": 1,
+      "position": [
+        3120,
+        1300
+      ],
+      "id": "5d8a63ac-797f-4bef-9a97-fbed02ded764",
+      "name": "clientData1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4b3231cf-fa22-4b47-9967-ef58e9d29aca",
+              "name": "session_id",
+              "value": "={{ $json.session_id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2000,
+        1320
+      ],
+      "id": "a31fa738-9ff1-4e29-97bc-d8604743978d",
+      "name": "sessionId"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Обновление данных о клиенте",
+        "operation": "update",
+        "tableId": "sessions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "session_id",
+              "condition": "eq",
+              "keyValue": "={{ $('sessionId').item.json.session_id }}"
+            }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "={{ $fromAI('columnName', 'Наименование поля, значение которого будет обновлено', 'string') }}",
+              "fieldValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('fieldValues0_Field_Value', ``, 'string') }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabaseTool",
+      "typeVersion": 1,
+      "position": [
+        4720,
+        1080
+      ],
+      "id": "2f79337e-ca47-4904-8242-3cc9a7c7b673",
+      "name": "Supabase",
+      "credentials": {
+        "supabaseApi": {
+          "id": "QjD4tBxn5gB9hioD",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataToSave": {
+          "values": [
+            {}
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executionData",
+      "typeVersion": 1,
+      "position": [
+        1480,
+        540
+      ],
+      "id": "a12171c9-a9e0-471d-9659-e5bce606d28c",
+      "name": "Execution Data"
+    }
+  ],
+  "pinData": {
+    "Basic LLM Chain": [
+      {
+        "json": {
+          "output": {
+            "firstName": {
+              "value": "Андрей",
+              "insurance": 1
+            },
+            "lastName": {
+              "value": "Беляев",
+              "insurance": 100
+            },
+            "gender": {
+              "value": "мужчина",
+              "insurance": 100
+            }
+          }
+        }
+      }
+    ]
+  },
+  "connections": {
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Drive Trigger": {
+      "main": [
+        [
+          {
+            "node": "Google Drive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Drive": {
+      "main": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recursive Character Text Splitter": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Default Data Loader",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase Vector Store1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "text-embedding-3-small1": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Supabase Vector Store1",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Telegram CoPilot1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Telegram CoPilot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "TelePilot Trigger": {
+      "main": [
+        [
+          {
+            "node": "Is incoming personal message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get clientData by user_id": {
+      "main": [
+        [
+          {
+            "node": "If new conversation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If new conversation": {
+      "main": [
+        [
+          {
+            "node": "Get User Info",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Merge2",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Is incoming personal message": {
+      "main": [
+        [
+          {
+            "node": "Get clientData by user_id",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get User Info": {
+      "main": [
+        [
+          {
+            "node": "Generate JSON for name extraction",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Create session and add data": {
+      "main": [
+        [
+          {
+            "node": "Merge2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configuration": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get General prompt": {
+      "main": [
+        [
+          {
+            "node": "staticPrompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get funnelStepN prompt": {
+      "main": [
+        [
+          {
+            "node": "funnelPrompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Add data to name_translations table",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate JSON for name extraction": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add data to name_translations table": {
+      "main": [
+        []
+      ]
+    },
+    "Merge1": {
+      "main": [
+        [
+          {
+            "node": "Create session and add data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge2": {
+      "main": [
+        [
+          {
+            "node": "sessionId",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wrap by translatedByLLM": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Wrap by translatedByLLM",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wrap by translatedByLLM1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wrap by translatedByLLM1": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "getClientData": {
+      "main": [
+        [
+          {
+            "node": "clientData1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get funnelStepN prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "staticPrompt": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "funnelPrompt": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "clientData1": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "sessionId": {
+      "main": [
+        [
+          {
+            "node": "Get General prompt",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Configuration",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "getClientData",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "4f1a9449-ae6f-4f43-963b-2355c02b4393",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "a513a027705a152bbaf0da7610098452d24e5a1147a7c5fa649c2151c1b2000c"
+  },
+  "id": "hhYiAnxhpaCN3rru",
+  "tags": []
+}
